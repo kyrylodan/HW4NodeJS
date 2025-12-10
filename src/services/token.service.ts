@@ -1,22 +1,21 @@
+import jwt, { SignOptions } from "jsonwebtoken";
 
-import * as jsonwebtoken from "jsonwebtoken";
 import {ITokenPair, ITokenPayload} from "../interfaces/token.interface";
 import { configs } from "../config/configs";
 import {TokenTypeEnum} from "../enums/token-type,enum";
 import {ApiError} from "../errors/api.error";
-import {SignOptions} from "jsonwebtoken";
+
 
 
 class TokenService {
     public generateTokens(payload: ITokenPayload): ITokenPair {
-        const accessToken = jsonwebtoken.sign(payload, configs.JWT_ACCESS_SECRET, {
+        const accessToken = jwt.sign(payload, configs.JWT_ACCESS_SECRET, {
             expiresIn: configs.JWT_ACCESS_EXPIRATION as SignOptions["expiresIn"],
         });
-        const refreshToken = jsonwebtoken.sign(
-            payload,
-            configs.JWT_REFRESH_SECRET ,
-            { expiresIn: configs.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"] },
-        );
+        const refreshToken = jwt.sign(payload, configs.JWT_REFRESH_SECRET, {
+            expiresIn: configs.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"],
+        });
+
         return { accessToken, refreshToken };
     }
 
@@ -33,7 +32,7 @@ class TokenService {
                     secret = configs.JWT_REFRESH_SECRET;
                     break;
             }
-            return jsonwebtoken.verify(token, secret) as ITokenPayload;
+            return jwt.verify(token, secret) as ITokenPayload;
         } catch (e) {
             console.error(e.message);
             throw new ApiError("Invalid token", 401);

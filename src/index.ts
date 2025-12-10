@@ -28,10 +28,19 @@ process.on("uncaughtException", (err) => {
     console.error("uncaughtException", err);
     process.exit(1);
 });
+console.log("MONGO_URI:", configs.MONGO_URI);
+const startServer = async () => {
+    try {
+        await mongoose.connect(configs.MONGO_URI);
+        console.log("✅ MongoDB connected");
 
-app.listen(configs.APP_PORT, async () => {
-    await mongoose.connect(configs.MONGO_URI);
-    console.log(
-        `Server is running on http://${configs.APP_HOST}:${configs.APP_PORT}`,
-    );
-});
+        app.listen(configs.APP_PORT, () => {
+            console.log(`Server is running on http://${configs.APP_HOST}:${configs.APP_PORT}`);
+        });
+    } catch (err) {
+        console.error(" Failed to connect to MongoDB:", err);
+        process.exit(1);
+    }
+};
+
+startServer();

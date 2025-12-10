@@ -2,6 +2,7 @@ import { Router } from "express";
 import {commonMiddleware} from "../middlewares/common.middleware";
 import {UserValidator} from "../validators/user.validator";
 import {authController} from "../controllers/auth.controller";
+import { authMiddleware } from "../middlewares/auth.middleware";
 
 
 
@@ -17,6 +18,12 @@ router.post(
     // commonMiddleware.isBodyValid(UserValidator.signIn),
     authController.signIn,
 );
+router.post("/logout", authMiddleware.checkAccessToken, authController.logout);
+router.post("/logout-all", authMiddleware.checkAccessToken, authController.logoutAll);
+// router.post("/refresh",
+//     authMiddleware.checkAccessToken,
+//     authController.refresh,
+//     );
 
 
 
